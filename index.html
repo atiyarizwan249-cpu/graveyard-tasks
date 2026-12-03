@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graveyard Tasks</title>
+
+  <!-- Google Fonts: Creepster for headings, Nosifer for splash tagline, Special Elite for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nosifer&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       SCREEN 1: SPLASH
+       Full-viewport entrance screen. Hidden via JS once ENTER is clicked.
+       ============================================================ -->
+  <section id="splash-screen" class="splash-visible">
+
+    <!-- Mute button — top-right corner, shares state with graveyard mute -->
+    <button id="splash-mute-btn" aria-label="Mute sounds">🔊</button>
+
+    <!-- Ghost SVG — decorative centrepiece on the splash screen. -->
+    <div id="splash-ghost" role="img" aria-label="Graveyard ghost">
+      <svg width="160" height="200" viewBox="0 0 160 200"
+           xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Ghost body — translucent pale lavender -->
+        <ellipse cx="80" cy="80" rx="55" ry="65" fill="rgba(200,185,240,0.18)"/>
+        <!-- Ghost skirt — wavy bottom -->
+        <path d="M25 120 Q35 148 45 120 Q58 148 70 120 Q80 148 90 120 Q102 148 115 120 Q125 148 135 120 L135 148 Q125 172 115 148 Q102 172 90 148 Q80 172 70 148 Q58 172 45 148 Q35 172 25 148 Z"
+              fill="rgba(200,185,240,0.18)"/>
+        <!-- Eyes — orange pulsing (class ghost-eye for CSS animation) -->
+        <ellipse class="ghost-eye" cx="60" cy="72" rx="13" ry="16" fill="#ff6d00" opacity="0.9"/>
+        <ellipse class="ghost-eye" cx="100" cy="72" rx="13" ry="16" fill="#ff6d00" opacity="0.9"/>
+        <!-- Pupils -->
+        <circle cx="60" cy="75" r="6" fill="#0a0a0c"/>
+        <circle cx="100" cy="75" r="6" fill="#0a0a0c"/>
+        <!-- Mouth — small eerie curve -->
+        <path d="M65 100 Q80 94 95 100" stroke="rgba(255,109,0,0.7)"
+              stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- Outer glow rings — purely decorative -->
+        <ellipse cx="80" cy="80" rx="62" ry="72" fill="none"
+                 stroke="rgba(255,109,0,0.08)" stroke-width="2"/>
+        <ellipse cx="80" cy="80" rx="70" ry="80" fill="none"
+                 stroke="rgba(255,109,0,0.04)" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- Tagline in Nosifer font — flickers slowly -->
+    <p class="splash-tagline">Here is the end…</p>
+
+    <!-- ENTER button — transitions to the graveyard screen -->
+    <button id="enter-btn" aria-label="Enter the graveyard">ENTER</button>
+
+    <!-- Three fog layers — same animated-gradient technique as bg-scene -->
+    <div class="splash-fog splash-fog-1"></div>
+    <div class="splash-fog splash-fog-2"></div>
+    <div class="splash-fog splash-fog-3"></div>
+
+  </section><!-- /#splash-screen -->
+
+
+  <!-- ============================================================
+       SCREEN 2: GRAVEYARD
+       Hidden on page load; JS shows it after the splash fade.
+       ============================================================ -->
+  <section id="graveyard-screen" class="screen-hidden">
+
+    <!-- ============================================================
+         BACKGROUND SCENE
+         Fixed to viewport. Moon, trees, distant stones, fog layers.
+         ============================================================ -->
+    <div class="bg-scene" aria-hidden="true">
+
+      <!-- Moon glow: radial gradient circle top-right -->
+      <div class="moon"></div>
+
+      <!-- Bare-tree silhouettes as SVG paths -->
+      <svg class="trees" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left tree -->
+        <g fill="#0d0d14">
+          <rect x="60" y="120" width="8" height="200"/>
+          <rect x="64" y="140" width="60" height="5" transform="rotate(-30 64 140)"/>
+          <rect x="64" y="160" width="80" height="5" transform="rotate(-20 64 160)"/>
+          <rect x="64" y="185" width="55" height="4" transform="rotate(-35 64 185)"/>
+          <rect x="64" y="140" width="55" height="5" transform="rotate(28 64 140)"/>
+          <rect x="64" y="162" width="70" height="5" transform="rotate(18 64 162)"/>
+          <rect x="64" y="190" width="45" height="4" transform="rotate(32 64 190)"/>
+          <rect x="90" y="142" width="30" height="3" transform="rotate(-50 90 142)"/>
+          <rect x="98" y="162" width="28" height="3" transform="rotate(-45 98 162)"/>
+        </g>
+        <!-- Right tree -->
+        <g fill="#0d0d14">
+          <rect x="1370" y="80" width="10" height="240"/>
+          <rect x="1375" y="100" width="90" height="6" transform="rotate(-25 1375 100)"/>
+          <rect x="1375" y="130" width="110" height="6" transform="rotate(-15 1375 130)"/>
+          <rect x="1375" y="165" width="75" height="5" transform="rotate(-28 1375 165)"/>
+          <rect x="1375" y="100" width="80" height="6" transform="rotate(22 1375 100)"/>
+          <rect x="1375" y="132" width="100" height="6" transform="rotate(14 1375 132)"/>
+          <rect x="1375" y="168" width="65" height="5" transform="rotate(26 1375 168)"/>
+        </g>
+        <!-- Centre-left smaller tree -->
+        <g fill="#0d0d14">
+          <rect x="310" y="180" width="6" height="140"/>
+          <rect x="313" y="195" width="45" height="4" transform="rotate(-28 313 195)"/>
+          <rect x="313" y="215" width="55" height="4" transform="rotate(-18 313 215)"/>
+          <rect x="313" y="195" width="40" height="4" transform="rotate(26 313 195)"/>
+          <rect x="313" y="218" width="48" height="4" transform="rotate(16 313 218)"/>
+        </g>
+        <!-- Far-right mid tree -->
+        <g fill="#0d0d14">
+          <rect x="1120" y="160" width="6" height="160"/>
+          <rect x="1123" y="175" width="50" height="4" transform="rotate(-30 1123 175)"/>
+          <rect x="1123" y="198" width="60" height="4" transform="rotate(-20 1123 198)"/>
+          <rect x="1123" y="175" width="44" height="4" transform="rotate(28 1123 175)"/>
+          <rect x="1123" y="200" width="52" height="4" transform="rotate(18 1123 200)"/>
+        </g>
+      </svg>
+
+      <!-- Distant tombstones along the horizon -->
+      <svg class="distant-stones" viewBox="0 0 1440 120" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#111118" opacity="0.9">
+          <rect x="180" y="55" width="22" height="35" rx="11" ry="11"/>
+          <rect x="240" y="62" width="16" height="28" rx="8" ry="8"/>
+          <rect x="490" y="50" width="26" height="40" rx="13" ry="13"/>
+          <rect x="560" y="58" width="18" height="32" rx="9" ry="9"/>
+          <rect x="820" y="48" width="30" height="44" rx="15" ry="15"/>
+          <rect x="870" y="60" width="20" height="30" rx="10" ry="10"/>
+          <rect x="1050" y="54" width="24" height="36" rx="12" ry="12"/>
+          <rect x="1200" y="60" width="18" height="30" rx="9" ry="9"/>
+          <rect x="0" y="88" width="1440" height="32"/>
+        </g>
+      </svg>
+
+      <!-- Fog layers: animated divs styled in CSS -->
+      <div class="fog fog-1"></div>
+      <div class="fog fog-2"></div>
+      <div class="fog fog-3"></div>
+    </div><!-- /.bg-scene -->
+
+    <!-- ============================================================
+         HEADER
+         ============================================================ -->
+    <header>
+      <h1>⚰️ Graveyard Tasks</h1>
+      <!-- Souls counter shows how many tasks have been completed -->
+      <span id="souls-counter" aria-live="polite">Souls Saved: 0</span>
+      <!-- Mute button to toggle Web Audio sounds on/off -->
+      <button id="mute-btn" aria-label="Mute sounds">🔊</button>
+    </header>
+
+    <main>
+
+      <!-- ============================================================
+           CENTRAL DECORATIVE TOMBSTONE
+           Purely decorative — aria-hidden. Sets the dark atmosphere.
+           ============================================================ -->
+      <div class="central-tombstone" aria-hidden="true">
+        <p class="central-stone-text">Who do you want to face the hell? Ahahaha!</p>
+      </div>
+
+      <!-- ============================================================
+           CONDEMN FORM
+           Replaces the old add-form. Collects name + fate.
+           ============================================================ -->
+      <div class="condemn-wrap">
+        <form id="condemn-form" aria-label="Condemn a soul">
+          <!-- Visually hidden label keeps the input accessible -->
+          <label for="soul-input" class="sr-only">Name or deed</label>
+          <input
+            id="soul-input"
+            type="text"
+            placeholder="Write a name or a deed…"
+            maxlength="80"
+            autocomplete="off"
+            aria-label="Name or deed to condemn"
+          >
+
+          <!-- Inline error — announced by screen readers via role="alert" -->
+          <p id="condemn-error" role="alert" aria-live="polite" class="condemn-error hidden"></p>
+
+          <!-- Fate selector — three grave-marker cards -->
+          <div class="fate-selector" role="group" aria-label="Choose a fate">
+            <button type="button" class="fate-card selected"
+                    data-fate="Haunt"
+                    aria-label="Fate: Haunt"
+                    aria-pressed="true">
+              <span class="fate-icon" aria-hidden="true">👁</span>
+              <span class="fate-name">Haunt</span>
+            </button>
+            <button type="button" class="fate-card"
+                    data-fate="Curse"
+                    aria-label="Fate: Curse"
+                    aria-pressed="false">
+              <span class="fate-icon" aria-hidden="true">🩸</span>
+              <span class="fate-name">Curse</span>
+            </button>
+            <button type="button" class="fate-card"
+                    data-fate="Doom"
+                    aria-label="Fate: Doom"
+                    aria-pressed="false">
+              <span class="fate-icon" aria-hidden="true">💀</span>
+              <span class="fate-name">Doom</span>
+            </button>
+          </div>
+
+          <!-- Submit button -->
+          <button type="submit" id="condemn-btn" aria-label="Condemn this soul">
+            Condemn
+          </button>
+        </form>
+      </div><!-- /.condemn-wrap -->
+
+      <!-- ============================================================
+           GRAVEYARD: holds tombstone cards and empty-state
+           ============================================================ -->
+      <section class="graveyard" aria-label="Graveyard task list">
+
+        <!-- Empty state: shown when no tasks exist -->
+        <div id="empty-state" role="status">
+          <svg class="empty-ghost" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Ghost body -->
+            <ellipse cx="40" cy="38" rx="26" ry="30" fill="#1e1b2e"/>
+            <!-- Ghost skirt — wavy bottom using a path -->
+            <path d="M14 60 Q20 72 26 62 Q32 72 40 62 Q48 72 54 62 Q60 72 66 60 L66 68 Q60 80 54 70 Q48 80 40 70 Q32 80 26 70 Q20 80 14 68 Z" fill="#1e1b2e"/>
+            <!-- Eyes -->
+            <ellipse cx="31" cy="34" rx="5" ry="6" fill="#7b2fff" opacity="0.9"/>
+            <ellipse cx="49" cy="34" rx="5" ry="6" fill="#7b2fff" opacity="0.9"/>
+            <!-- Pupils -->
+            <circle cx="31" cy="35" r="2.5" fill="#0a0a0f"/>
+            <circle cx="49" cy="35" r="2.5" fill="#0a0a0f"/>
+            <!-- Mouth — small sad curve -->
+            <path d="M33 46 Q40 42 47 46" stroke="#7b2fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Glow rings -->
+            <ellipse cx="40" cy="38" rx="30" ry="34" fill="none" stroke="#7b2fff" stroke-width="1" opacity="0.2"/>
+            <ellipse cx="40" cy="38" rx="34" ry="38" fill="none" stroke="#7b2fff" stroke-width="0.5" opacity="0.1"/>
+          </svg>
+          <p>The graveyard is quiet… condemn a soul.</p>
+        </div>
+
+        <!-- role="list" pairs with role="listitem" on each card -->
+        <div id="task-grid" role="list"></div>
+      </section><!-- /.graveyard -->
+
+    </main>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer>
+      <p>Built with <span class="kiro-brand">Kiro</span> for <span class="kiroween">Kiroween</span> 🎃</p>
+    </footer>
+
+  </section><!-- /#graveyard-screen -->
+
+  <!-- defer keeps script from blocking render; runs after DOM is ready -->
+  <script src="script.js" defer></script>
+</body>
+</html>

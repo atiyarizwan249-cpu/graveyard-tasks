@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "JS Review on Save",
+      "trigger": "PostFileSave",
+      "description": "After saving a .js file, reviews it for bugs, checks that code is simple and commented, and verifies localStorage usage is safe.",
+      "matcher": "\\.js$",
+      "action": {
+        "type": "agent",
+        "prompt": "A JavaScript file was just saved. Review it for the following and report any issues found:\n\n1. **Bugs** — logic errors, off-by-one issues, incorrect conditionals, unhandled edge cases, missing null/undefined checks, and anything that would cause a runtime error.\n2. **Simplicity & comments** — flag functions that do more than one job, any missing or unclear comments on logical blocks, and any code a beginner could not follow without explanation. Each logical block should have a comment explaining what it does and why.\n3. **localStorage safety** — check that every read from localStorage wraps the value in a try/catch or guards against null/undefined before use, that JSON.parse calls are protected, and that no sensitive data is being stored.\n\nBe direct and specific: quote the relevant line or snippet, state the problem, and suggest a fix. If everything looks good on a point, say so briefly."
+      }
+    }
+  ]
+}

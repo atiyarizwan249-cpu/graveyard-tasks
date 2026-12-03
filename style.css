@@ -1,0 +1,1126 @@
+/* ============================================================
+   GRAVEYARD TASKS — style.css
+   Mobile-first. All motion gated behind prefers-reduced-motion.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   CSS custom properties (design tokens)
+   ------------------------------------------------------------ */
+:root {
+  --bg:                 #0a0a0f;
+  --surface:            #12121a;
+  --surface-raised:     #1a1a26;
+  --border:             #2a2a3d;
+  --accent-purple:      #7b2fff;
+  --accent-purple-glow: #9d5cff;
+  --accent-green:       #00ff88;
+  --accent-green-dim:   #00cc6a;
+  --accent-orange:      #ff6d00;
+  --accent-orange-glow: rgba(255, 109, 0, 0.6);
+  --text-primary:       #e8e0f0;
+  --text-muted:         #6b6080;
+  --danger:             #ff4455;
+  --stone-light:        #2c2840;
+  --stone-mid:          #1e1a2e;
+  --stone-dark:         #130f1e;
+  --font-spooky:        'Creepster', cursive;
+  --font-nosifer:       'Nosifer', cursive;
+  --font-body:          'Special Elite', serif;
+  --gap:                1rem;
+}
+
+/* ------------------------------------------------------------
+   Reset
+   ------------------------------------------------------------ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------
+   Base body
+   ------------------------------------------------------------ */
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   SCREEN 1: SPLASH SCREEN
+   Full-viewport entrance. Fixed over everything. z-index 100.
+   ============================================================ */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  /* Deep black to midnight purple gradient — the graveyard at night */
+  background: linear-gradient(to bottom, #0a0a0c 0%, #240046 100%);
+  z-index: 100;
+  overflow: hidden;
+  transition: opacity 0.6s ease;
+}
+
+/* Applied by JS just before the fade. Removes click targets during transition. */
+#splash-screen.fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Mute button — absolute top-right, matches graveyard mute-btn style */
+#splash-mute-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 1.3rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+#splash-mute-btn:hover,
+#splash-mute-btn:focus-visible {
+  border-color: var(--accent-orange);
+  box-shadow: 0 0 10px var(--accent-orange-glow);
+  transform: scale(1.08);
+  outline: none;
+}
+
+/* Ghost container — acts as a large button for audio unlock */
+#splash-ghost {
+  cursor: pointer;
+  display: block;
+  /* Scales gracefully from mobile to desktop */
+  width: clamp(100px, 20vw, 160px);
+  /* Orange focus ring for keyboard users */
+  border-radius: 50%;
+  outline-offset: 8px;
+}
+
+#splash-ghost:focus-visible {
+  outline: 2px solid var(--accent-orange);
+}
+
+/* Eyes pulse orange — triggered by CSS animation on .ghost-eye elements */
+@media (prefers-reduced-motion: no-preference) {
+  /* Ghost bobs gently up and down */
+  @keyframes ghostBobSplash {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-16px); }
+  }
+  #splash-ghost {
+    animation: ghostBobSplash 3s ease-in-out infinite;
+  }
+
+  /* Orange eye pulse: opacity and drop-shadow cycling */
+  @keyframes eyePulse {
+    0%, 100% { opacity: 0.9; filter: drop-shadow(0 0 4px #ff6d00); }
+    50%       { opacity: 0.45; filter: drop-shadow(0 0 12px #ff6d00); }
+  }
+  .ghost-eye {
+    animation: eyePulse 2s ease-in-out infinite;
+  }
+}
+
+/* Nosifer tagline — "Here is the end…" */
+.splash-tagline {
+  font-family: var(--font-nosifer);
+  color: var(--accent-orange);
+  font-size: clamp(1.4rem, 5vw, 2.2rem);
+  text-align: center;
+  text-shadow: 0 0 16px var(--accent-orange-glow), 0 0 32px rgba(255, 109, 0, 0.3);
+  /* Slight horizontal padding so it never touches the edge */
+  padding: 0 1rem;
+}
+
+/* Slow flicker — full cycle 2 s, two brief dips; well below the 3 Hz cap */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes textFlicker {
+    0%, 100% { opacity: 1; }
+    40%       { opacity: 0.85; }
+    42%       { opacity: 0.4; }
+    44%       { opacity: 0.9; }
+    80%       { opacity: 1; }
+    82%       { opacity: 0.6; }
+    84%       { opacity: 1; }
+  }
+  .splash-tagline {
+    animation: textFlicker 2s ease-in-out infinite;
+  }
+}
+
+/* ENTER button — orange glow, Creepster font */
+#enter-btn {
+  font-family: var(--font-spooky);
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  background: transparent;
+  border: 2px solid var(--accent-orange);
+  color: var(--accent-orange);
+  border-radius: 8px;
+  padding: 0.7rem 2rem;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 16px var(--accent-orange-glow);
+  transition: box-shadow 0.2s, color 0.2s, background 0.2s;
+}
+
+#enter-btn:hover,
+#enter-btn:focus-visible {
+  background: rgba(255, 109, 0, 0.08);
+  box-shadow: 0 0 28px var(--accent-orange-glow), 0 0 48px rgba(255, 109, 0, 0.2);
+  outline: none;
+}
+
+/* Shake animation on ENTER hover / focus — left-right lateral shake */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes btnShake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-5px); }
+    40%       { transform: translateX(5px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+  }
+  #enter-btn:hover,
+  #enter-btn:focus-visible {
+    animation: btnShake 0.4s ease-in-out;
+  }
+}
+
+
+/* ============================================================
+   SPLASH FOG LAYERS
+   Same radial-gradient technique as the existing bg-scene fog.
+   ============================================================ */
+.splash-fog {
+  position: absolute;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.splash-fog-1 {
+  height: 130px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(80, 20, 120, 0.25) 0%,
+    rgba(40, 10, 80, 0.14) 40%,
+    transparent 70%
+  );
+}
+
+.splash-fog-2 {
+  height: 90px;
+  bottom: 20px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(255, 109, 0, 0.06) 0%,
+    rgba(100, 20, 60, 0.08) 40%,
+    transparent 70%
+  );
+}
+
+.splash-fog-3 {
+  height: 60px;
+  bottom: 50px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(60, 20, 100, 0.14) 0%,
+    transparent 60%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes splashFogDrift1 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(33%);  }
+  }
+  @keyframes splashFogDrift2 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(-33%); }
+  }
+  @keyframes splashFogDrift3 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(25%);  }
+  }
+  .splash-fog-1 { animation: splashFogDrift1 28s linear infinite alternate; }
+  .splash-fog-2 { animation: splashFogDrift2 18s linear infinite alternate; }
+  .splash-fog-3 { animation: splashFogDrift3 12s linear infinite alternate; }
+}
+
+/* ============================================================
+   SCREEN VISIBILITY
+   .screen-hidden hides either screen. It uses !important so no
+   ID-specificity rule in author CSS can accidentally override it.
+   JS is the only code that adds or removes this class.
+   ============================================================ */
+.screen-hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   SCREEN 2: GRAVEYARD SCREEN
+   Starts hidden via .screen-hidden (added in HTML via class).
+   JS removes .screen-hidden to reveal it.
+   ============================================================ */
+#graveyard-screen {
+  opacity: 1; /* explicit so the fade-in transition has a known target */
+  transition: opacity 0.6s ease;
+}
+
+/* JS sets this inline style to 0 for one frame to trigger the fade-in */
+/* (no separate class needed — the transition runs off the inline style) */
+
+/* ============================================================
+   BACKGROUND SCENE
+   Fixed to viewport so it never scrolls away.
+   ============================================================ */
+.bg-scene {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    #04040a 0%,
+    #07071a 35%,
+    #0a0a1f 55%,
+    #0a0a0f 100%
+  );
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Moon: radial gradient circle with layered glow rings.
+   Extra faint orange outer glow per REQ-HE-05. */
+.moon {
+  position: absolute;
+  top: 5%;
+  right: 10%;
+  width: clamp(70px, 10vw, 120px);
+  height: clamp(70px, 10vw, 120px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    #fffde8 0%,
+    #f5e88a 30%,
+    #c8a832 60%,
+    transparent 75%
+  );
+  box-shadow:
+    0 0 30px 10px rgba(220, 190, 60, 0.35),
+    0 0 80px 30px rgba(200, 160, 30, 0.18),
+    0 0 160px 60px rgba(180, 130, 20, 0.08),
+    0 0 220px 90px rgba(255, 109, 0, 0.04);
+}
+
+/* Tree silhouettes — full-width SVG pinned to scene bottom */
+.trees {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 6px rgba(123, 47, 255, 0.08));
+}
+
+/* Distant tombstone silhouettes along the horizon */
+.distant-stones {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 120px;
+}
+
+/* Three fog layers drifting at different speeds and tints */
+.fog {
+  position: absolute;
+  bottom: 0;
+  left: -100%;
+  width: 300%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.fog-1 {
+  height: 120px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(80, 20, 120, 0.22) 0%,
+    rgba(40, 10, 80, 0.12) 40%,
+    transparent 70%
+  );
+}
+
+.fog-2 {
+  height: 80px;
+  bottom: 20px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(0, 80, 40, 0.14) 0%,
+    rgba(0, 50, 25, 0.07) 40%,
+    transparent 70%
+  );
+}
+
+.fog-3 {
+  height: 50px;
+  bottom: 40px;
+  background: radial-gradient(
+    ellipse at center bottom,
+    rgba(60, 20, 100, 0.12) 0%,
+    transparent 60%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fogDrift1 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(33%);  }
+  }
+  @keyframes fogDrift2 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(-33%); }
+  }
+  @keyframes fogDrift3 {
+    0%   { transform: translateX(0);    }
+    100% { transform: translateX(25%);  }
+  }
+  .fog-1 { animation: fogDrift1 28s linear infinite alternate; }
+  .fog-2 { animation: fogDrift2 18s linear infinite alternate; }
+  .fog-3 { animation: fogDrift3 12s linear infinite alternate; }
+}
+
+/* All content sits above the background scene */
+header, main, footer { position: relative; z-index: 1; }
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 20px rgba(123, 47, 255, 0.3);
+  background: rgba(10, 10, 15, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* App title with purple glow */
+h1 {
+  font-family: var(--font-spooky);
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  text-shadow:
+    0 0 8px var(--accent-purple),
+    0 0 24px rgba(123, 47, 255, 0.55),
+    0 0 48px rgba(123, 47, 255, 0.25);
+}
+
+/* Souls counter */
+#souls-counter {
+  font-family: var(--font-body);
+  color: var(--accent-green);
+  font-size: 0.95rem;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
+}
+
+/* Mute button — 44x44 touch target */
+#mute-btn {
+  font-size: 1.3rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+#mute-btn:hover,
+#mute-btn:focus-visible {
+  border-color: var(--accent-purple-glow);
+  box-shadow: 0 0 10px rgba(123, 47, 255, 0.55);
+  transform: scale(1.08);
+  outline: none;
+}
+
+/* ============================================================
+   CENTRAL DECORATIVE TOMBSTONE
+   Oversized stone header above the condemn form. aria-hidden.
+   ============================================================ */
+.central-tombstone {
+  /* Same tombstone arch as individual cards, but larger */
+  border-radius: 50% 50% 6px 6px / 18% 18% 6px 6px;
+  /* Multi-layer stone texture matching .tombstone */
+  background:
+    repeating-linear-gradient(
+      73deg,
+      transparent,
+      transparent 3px,
+      rgba(255,255,255,0.013) 3px,
+      rgba(255,255,255,0.013) 6px
+    ),
+    repeating-linear-gradient(
+      17deg,
+      transparent,
+      transparent 4px,
+      rgba(0,0,0,0.04) 4px,
+      rgba(0,0,0,0.04) 8px
+    ),
+    linear-gradient(
+      175deg,
+      #2c2840 0%,
+      #221e34 25%,
+      #1a1728 55%,
+      #130f1e 85%,
+      #0e0b18 100%
+    );
+  border: 1px solid rgba(80, 60, 110, 0.6);
+  box-shadow:
+    0 0 24px rgba(255, 109, 0, 0.1),
+    0 0 12px rgba(123, 47, 255, 0.18),
+    0 4px 20px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(180, 160, 220, 0.12),
+    inset 0 0 30px rgba(0, 0, 0, 0.4);
+  max-width: 480px;
+  margin: 2rem auto 1.5rem;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+/* Moss strip on the central tombstone base */
+.central-tombstone::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(10, 60, 20, 0.5) 15%,
+    rgba(20, 80, 30, 0.6) 35%,
+    rgba(15, 70, 25, 0.4) 55%,
+    rgba(10, 55, 20, 0.5) 75%,
+    transparent 100%
+  );
+  border-radius: 0 0 6px 6px;
+  pointer-events: none;
+}
+
+/* Needs position:relative for the ::before pseudo-element */
+.central-tombstone {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Engraved text on the central stone */
+.central-stone-text {
+  font-family: var(--font-body);
+  color: rgba(180, 160, 210, 0.75);
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  line-height: 1.6;
+  /* Engraved look: shadow below, faint light highlight above */
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.9),
+    0 -1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ============================================================
+   CONDEMN FORM
+   Replaces the old candle-glow-wrap + add-form.
+   ============================================================ */
+.condemn-wrap {
+  max-width: 540px;
+  margin: 0 auto 2rem;
+  padding: 0 1.25rem;
+}
+
+#condemn-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Parchment scroll input — warm dark tan feel */
+#soul-input {
+  background: rgba(30, 20, 10, 0.85);
+  border: 1px solid #8b6914;
+  border-radius: 4px;
+  color: #e8d9b0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  width: 100%;
+  outline: none;
+  transition: box-shadow 0.25s, border-color 0.25s;
+}
+
+#soul-input::placeholder {
+  color: rgba(180, 150, 90, 0.55);
+  font-style: italic;
+}
+
+/* Orange glow on focus */
+#soul-input:focus {
+  border-color: var(--accent-orange);
+  box-shadow:
+    0 0 0 2px rgba(255, 109, 0, 0.2),
+    0 0 18px rgba(255, 109, 0, 0.3);
+}
+
+/* Inline validation error — hidden by default, shown by JS */
+.condemn-error {
+  color: var(--danger);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
+
+/* JS adds/removes .hidden to show/hide the error */
+.hidden {
+  display: none;
+}
+
+/* ============================================================
+   FATE SELECTOR
+   Three grave-marker cards: Haunt, Curse, Doom.
+   ============================================================ */
+.fate-selector {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0.25rem 0;
+}
+
+/* Each fate card is shaped like a small tombstone */
+.fate-card {
+  border-radius: 50% 50% 4px 4px / 20% 20% 4px 4px;
+  background: var(--stone-mid);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+
+/* Selected / active state — orange glow */
+.fate-card.selected,
+.fate-card[aria-pressed="true"] {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+  box-shadow: 0 0 10px var(--accent-orange-glow);
+}
+
+.fate-card:hover,
+.fate-card:focus-visible {
+  border-color: var(--accent-orange);
+  outline: none;
+}
+
+.fate-name {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.fate-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Condemn submit button — orange, full-width on mobile */
+#condemn-btn {
+  font-family: var(--font-spooky);
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  background: transparent;
+  border: 2px solid var(--accent-orange);
+  color: var(--accent-orange);
+  border-radius: 8px;
+  padding: 0.65rem 1.5rem;
+  min-height: 44px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  box-shadow: 0 0 12px var(--accent-orange-glow);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  width: 100%;
+}
+
+#condemn-btn:hover,
+#condemn-btn:focus-visible {
+  background: rgba(255, 109, 0, 0.1);
+  box-shadow: 0 0 24px var(--accent-orange-glow);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+#condemn-btn:active {
+  transform: translateY(0);
+}
+
+/* ============================================================
+   GRAVEYARD SECTION
+   ============================================================ */
+.graveyard {
+  padding: 0.5rem 1.25rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Task grid — single column on mobile */
+#task-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 600px) {
+  #task-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+/* ============================================================
+   EMPTY STATE
+   Hidden when tasks exist. SVG ghost + message.
+   ============================================================ */
+#empty-state {
+  display: none; /* toggled by JS */
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+  color: var(--text-muted);
+}
+
+.empty-ghost {
+  width: clamp(70px, 15vw, 110px);
+  height: auto;
+  margin-bottom: 1rem;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  filter: drop-shadow(0 0 12px rgba(123, 47, 255, 0.5));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ghostBob {
+    0%, 100% { transform: translateY(0);    }
+    50%       { transform: translateY(-10px); }
+  }
+  .empty-ghost { animation: ghostBob 3s ease-in-out infinite; }
+}
+
+#empty-state p {
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-muted);
+  text-shadow: 0 0 8px rgba(123, 47, 255, 0.3);
+}
+
+/* ============================================================
+   TOMBSTONE CARDS
+   Realistic stone look: arch top, multi-layer gradient texture,
+   engraved RIP text, moss strip at base, crack overlay.
+   ============================================================ */
+.tombstone {
+  position: relative;
+  border-radius: 50% 50% 4px 4px / 20% 20% 4px 4px;
+  background:
+    repeating-linear-gradient(
+      73deg,
+      transparent,
+      transparent 3px,
+      rgba(255,255,255,0.013) 3px,
+      rgba(255,255,255,0.013) 6px
+    ),
+    repeating-linear-gradient(
+      17deg,
+      transparent,
+      transparent 4px,
+      rgba(0,0,0,0.04) 4px,
+      rgba(0,0,0,0.04) 8px
+    ),
+    linear-gradient(
+      175deg,
+      #2c2840 0%,
+      #221e34 25%,
+      #1a1728 55%,
+      #130f1e 85%,
+      #0e0b18 100%
+    );
+  border: 1px solid rgba(80, 60, 110, 0.6);
+  box-shadow:
+    0 0 12px rgba(123, 47, 255, 0.18),
+    0 4px 20px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(180, 160, 220, 0.12),
+    inset 0 0 30px rgba(0, 0, 0, 0.4);
+  padding: 2rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.tombstone:hover {
+  box-shadow:
+    0 0 22px rgba(123, 47, 255, 0.35),
+    0 6px 24px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(180, 160, 220, 0.15),
+    inset 0 0 30px rgba(0, 0, 0, 0.4);
+  transform: translateY(-3px);
+}
+
+/* Moss strip along the base of each stone */
+.tombstone::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(10, 60, 20, 0.5) 15%,
+      rgba(20, 80, 30, 0.6) 35%,
+      rgba(15, 70, 25, 0.4) 55%,
+      rgba(10, 55, 20, 0.5) 75%,
+      transparent 100%
+    );
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+}
+
+/* RIP label — engraved style */
+.tombstone .rip-label {
+  font-family: var(--font-spooky);
+  font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  color: rgba(180, 160, 210, 0.75);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.9),
+    0 -1px 0 rgba(255, 255, 255, 0.07);
+  user-select: none;
+}
+
+/* Cross decoration */
+.tombstone .cross-deco {
+  font-size: 1.3rem;
+  opacity: 0.45;
+  color: rgba(180, 160, 220, 0.6);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9);
+  line-height: 1;
+}
+
+/* Task name — engraved below the RIP label */
+.tombstone .task-name {
+  font-family: var(--font-body);
+  color: rgba(220, 210, 240, 0.85);
+  font-size: 0.95rem;
+  text-align: center;
+  word-break: break-word;
+  line-height: 1.4;
+  border-top: 1px solid rgba(100, 80, 140, 0.4);
+  padding-top: 0.5rem;
+  width: 100%;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.8),
+    0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Fate badge — small orange label showing Haunt / Curse / Doom */
+.fate-badge {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--accent-orange);
+  border: 1px solid var(--accent-orange);
+  border-radius: 4px;
+  padding: 0.1rem 0.4rem;
+  text-shadow: 0 0 6px var(--accent-orange-glow);
+  box-shadow: 0 0 6px var(--accent-orange-glow);
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+
+/* Button row */
+.tombstone .card-actions {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Complete / Banish button */
+.complete-btn {
+  background: transparent;
+  border: 1px solid var(--accent-purple);
+  color: var(--accent-purple-glow);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.8rem;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  flex: 1;
+}
+
+.complete-btn:hover,
+.complete-btn:focus-visible {
+  background: rgba(123, 47, 255, 0.2);
+  box-shadow: 0 0 10px rgba(123, 47, 255, 0.55);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.complete-btn:active { transform: translateY(0); }
+
+/* Delete button */
+.delete-btn {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.8rem;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  flex: 1;
+}
+
+.delete-btn:hover,
+.delete-btn:focus-visible {
+  background: rgba(255, 68, 85, 0.18);
+  box-shadow: 0 0 10px rgba(255, 68, 85, 0.5);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.delete-btn:active { transform: translateY(0); }
+
+/* ============================================================
+   COMPLETED TOMBSTONE STATE
+   Dimmed stone, struck-through name, crack overlay.
+   ============================================================ */
+.tombstone.completed {
+  opacity: 0.65;
+  border-color: rgba(50, 35, 70, 0.6);
+  box-shadow:
+    0 0 6px rgba(123, 47, 255, 0.08),
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
+  transform: none;
+}
+
+.tombstone.completed:hover {
+  transform: none;
+  box-shadow:
+    0 0 10px rgba(123, 47, 255, 0.14),
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.tombstone.completed .task-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+/* Crack overlay — jagged lightning-bolt stripe via gradient */
+.tombstone.completed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      132deg,
+      transparent 28%,
+      rgba(210, 190, 255, 0.22) 28%,
+      rgba(210, 190, 255, 0.22) 29.5%,
+      transparent 29.5%,
+      transparent 44%,
+      rgba(190, 170, 240, 0.14) 44%,
+      rgba(190, 170, 240, 0.14) 45.5%,
+      transparent 45.5%
+    ),
+    linear-gradient(
+      165deg,
+      transparent 42%,
+      rgba(200, 180, 255, 0.16) 42%,
+      rgba(200, 180, 255, 0.16) 43.5%,
+      transparent 43.5%
+    );
+  border-radius: inherit;
+}
+
+/* ============================================================
+   ANIMATIONS — MOTION ALLOWED
+   Card appear, tombstone shake on complete, ghost float.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* New card slides up on entry */
+  @keyframes cardAppear {
+    from { opacity: 0; transform: translateY(20px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0)   scale(1); }
+  }
+  .tombstone {
+    animation: cardAppear 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  /* Completed stones skip the entry animation */
+  .tombstone.completed { animation: none; }
+
+  /* Shake + crack burst when completing a task */
+  @keyframes stoneShake {
+    0%   { transform: translateX(0)    rotate(0deg); }
+    15%  { transform: translateX(-5px) rotate(-2deg); }
+    30%  { transform: translateX(5px)  rotate(2deg); }
+    45%  { transform: translateX(-4px) rotate(-1.5deg); }
+    60%  { transform: translateX(4px)  rotate(1.5deg); }
+    75%  { transform: translateX(-2px) rotate(-1deg); }
+    90%  { transform: translateX(2px)  rotate(0.5deg); }
+    100% { transform: translateX(0)    rotate(0deg); }
+  }
+  .tombstone.shaking {
+    animation: stoneShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+}
+
+/* ============================================================
+   GHOST ELEMENT
+   Spawned by JS as a fixed-position element over the card.
+   ============================================================ */
+.ghost {
+  position: fixed;
+  font-size: 2rem;
+  pointer-events: none;
+  user-select: none;
+  z-index: 999;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes ghostFloat {
+    0%   { opacity: 1;   transform: translateY(0)     translateX(0)    scale(1);   filter: drop-shadow(0 0 6px rgba(0,255,136,0.7)); }
+    30%  { opacity: 0.9; transform: translateY(-40px)  translateX(8px)  scale(1.1); filter: drop-shadow(0 0 12px rgba(0,255,136,0.9)); }
+    60%  { opacity: 0.6; transform: translateY(-85px)  translateX(-6px) scale(1.2); filter: drop-shadow(0 0 16px rgba(123,47,255,0.8)); }
+    100% { opacity: 0;   transform: translateY(-140px) translateX(4px)  scale(1.3); filter: drop-shadow(0 0 8px rgba(123,47,255,0.3)); }
+  }
+  .ghost { animation: ghostFloat 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+}
+
+/* Reduced-motion fallback: just fade */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ghostFade { from { opacity: 1; } to { opacity: 0; } }
+  .ghost { animation: ghostFade 0.8s ease-out forwards; }
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+  background: rgba(10, 10, 15, 0.6);
+}
+
+/* "Kiro" in purple, "Kiroween" in orange */
+.kiro-brand {
+  font-style: normal;
+  color: var(--accent-purple-glow);
+  text-shadow: 0 0 8px rgba(123, 47, 255, 0.6);
+}
+.kiroween {
+  font-style: normal;
+  color: #ff9a00;
+  text-shadow: 0 0 8px rgba(255, 154, 0, 0.6);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   MOBILE REFINEMENTS  (<480px)
+   ============================================================ */
+@media (max-width: 480px) {
+  header { padding: 0.75rem 1rem; }
+  h1 { font-size: 1.4rem; }
+  #souls-counter { font-size: 0.82rem; }
+
+  .central-tombstone { margin: 1.25rem auto 1rem; padding: 2rem 1.25rem; }
+  .central-stone-text { font-size: 0.88rem; }
+
+  .condemn-wrap { padding: 0 0.75rem; }
+  #soul-input { font-size: 0.95rem; }
+
+  .fate-card { min-width: 70px; font-size: 0.8rem; }
+
+  .tombstone { padding: 1.6rem 0.9rem 0.9rem; }
+  .tombstone .rip-label { font-size: 1rem; }
+  .tombstone .task-name { font-size: 0.88rem; }
+
+  .complete-btn,
+  .delete-btn { font-size: 0.8rem; padding: 0.35rem 0.6rem; }
+}
